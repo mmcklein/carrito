@@ -56,7 +56,15 @@ function skeleton(p){
  const x=1-center('x'),y=center('y');
  const d=(a,b)=>Math.hypot((p[a].x-p[b].x)*w,(p[a].y-p[b].y)*h);
  const open=[8,12,16,20].filter(j=>d(j,0)>1.08*d(j-2,0)&&d(j,j-3)>.8*(d(j,j-1)+d(j-1,j-2)+d(j-2,j-3)));
- return {x,y,open:open.length>=3};
+ const scale=Math.max(d(0,9),d(5,17));
+ const rise=(p[2].y-p[4].y)*h;
+ const like=open.length===0 && scale>35 && rise>.45*scale &&
+   rise>Math.abs(p[2].x-p[4].x)*w && p[4].y<p[3].y && p[3].y<p[2].y &&
+   d(4,2)>.9*(d(4,3)+d(3,2)) &&
+   [5,8,9,12,13,16,17,20].every(j=>(p[j].y-p[4].y)*h>.15*scale);
+ const thumb=d(4,17)>1.12*d(5,17) && d(4,5)>.45*scale && d(4,2)>.88*(d(4,3)+d(3,2));
+ const valid=scale>35 && p.every(j=>j.x>0&&j.x<1&&j.y>0&&j.y<1);
+ return {x,y,open:open.length>=3,count:valid?open.length+Number(thumb):-1,like:valid&&like};
 }
 function frame(t){
  if(document.hidden||!document.hasFocus())return stop();
