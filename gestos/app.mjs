@@ -91,7 +91,7 @@ function frame(t){
  if(!like&&palms.length===1&&t-likeLast>350)likeHeld=false;
  if(like){
    likeLast=t;
-   if(active){likeHeld=true;return stop('Detenido · suelta el gesto')}
+   if(active){likeHeld=true;choose(0,t);return drive('x',t)}
    if(!waiting){
      if(likeHeld)return;
      likeStart??=t;
@@ -120,7 +120,6 @@ function frame(t){
    }else if(t>notice)msg.textContent='Simulación · haz 👍 para activar';
    return;
  }
- if(count===0)return stop('Puño · desactivado');
  if(lost && count!==5)return;
  lost=0;
  if(!active&&t>notice)msg.textContent='Simulación · haz 👍 para activar';
