@@ -1,5 +1,7 @@
 # Rover 4
 
+[Manual de Windows con Arduino IDE](documentacion/Manual_Windows_Arduino_IDE.md) · [Informe técnico](documentacion/Informe_Rover04.md)
+
 [Inventario de materiales, cantidades y estado](materiales/README.md)
 
 ## Conducción por gestos
