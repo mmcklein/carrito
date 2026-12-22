@@ -1,9 +1,10 @@
 import {FilesetResolver,HandLandmarker} from './vision.mjs';
-import {selector} from './dedos.mjs';
+import {handOrder,selector} from './dedos.mjs';
 const choose=selector();
 const $=s=>document.querySelector(s), video=$('canvas'),msg=$('output'),arm=$('#arm');
 let model,active=false,epoch=0,last=0,next=0,busy=false,command='x',seq=0;
 let waiting=false,deadline=0,candidate=null,lost=0,notice=0;
+let desired='x';
 function pause(){
  choose(-1,0);
  if(active&&!lost){
@@ -13,7 +14,7 @@ function pause(){
  if(waiting)candidate=null;
 }
 let likeStart=null,likeLast=0,likeHeld=false;
-const names={x:'Detenido',w:'Avanzar',s:'Retroceder',q:'Izquierda',e:'Derecha'};
+const names={x:'Detenido',w:'Avanzar',s:'Retroceder',q:'Izquierda',e:'Derecha',l:'Trompo izquierdo',r:'Trompo derecho'};
 let mode='video',num=0,frames=0,fps=0,stamp=0;
 async function check(){
  if(!active&&!busy){
@@ -32,7 +33,7 @@ function stop(message='Simulación · detenido'){
  likeStart=null;
  const was=active||busy;
  epoch++;active=busy=waiting=false;arm.disabled=!ip.disabled;choose(0,0);command='x';
- candidate=null;lost=0;notice=performance.now()+1800;
+ candidate=null;lost=0;desired='x';notice=performance.now()+1800;
  $('#move').textContent=names.x;msg.textContent=message;
  if(was)post('x').catch(()=>{});
 }
@@ -51,6 +52,7 @@ async function activate(){
 }
 arm.onclick=activate;
 function drive(k,t){
+ desired=k;
  $('#move').textContent=names[k];
  if(!active)return;
  if(k==='x'&&command!=='x'){busy=false;epoch++}
@@ -80,7 +82,7 @@ function skeleton(p){
    [5,8,9,12,13,16,17,20].every(j=>(p[j].y-p[4].y)*h>.15*scale);
  const thumb=d(4,17)>1.12*d(5,17) && d(4,5)>.45*scale && d(4,2)>.88*(d(4,3)+d(3,2));
  const valid=scale>35 && p.every(j=>j.x>0&&j.x<1&&j.y>0&&j.y<1);
- return {count:valid?open.length+Number(thumb):-1,like:valid&&like};
+ return {count:valid?open.length+Number(thumb):-1,like:valid&&like,order:handOrder(open,thumb)};
 }
 function frame(t){
  if(document.hidden||!document.hasFocus())return stop();
@@ -94,7 +96,8 @@ function frame(t){
  if(performance.now()-t>230)return pause();
  const count=palms.length===1?palms[0].count:-1;
  const like=palms.length===1&&palms[0].like;
- $('#count').textContent=like?'👍 Activación':count<0?'Muestra una mano completa':count+' / 5 dedos';
+ const order=palms[0]?.order;
+ $('#count').textContent=like?'👍 Activación':count<0?'Muestra una mano completa':names[order]??count+' / 5 dedos';
  if(!like||t-likeLast>250)likeStart=null;
  if(!like&&palms.length===1&&t-likeLast>350)likeHeld=false;
  if(like){
@@ -130,7 +133,7 @@ function frame(t){
  if(lost && count!==5)return;
  lost=0;
  if(!active&&t>notice)msg.textContent='Simulación · haz 👍 para activar';
- drive(choose(count,t),t);
+ drive(choose(order,t),performance.now());
 }
 const ip=$('#ip');
 ip.value=localStorage.camera||'';
@@ -177,8 +180,9 @@ setInterval(()=>{
  const now=performance.now();
  if(waiting&&now>deadline)stop('Tiempo agotado · pulsa Activar robot');
  if((active||waiting)&&now-last>260)pause();
+ if(active&&!lost&&desired!=='x'&&now-last<=200)drive(desired,now);
  if(lost)msg.textContent='ACTIVO · en pausa · muestra 5 dedos para continuar';
-},60);
+},40);
 $('#stop').onclick=()=>stop();
 window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();stop()}};
 window.onblur=window.onpagehide=()=>stop();

@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selector} from './dedos.mjs';
+import {handOrder,selector} from './dedos.mjs';
+
+test('distingue los trompos del retroceso y conserva el giro mientras dura el gesto',()=>{
+  assert.equal(handOrder([8,12],false),2);
+  const choose=selector();
+  for(const [fingers,thumb,key,t] of [[[8,20],false,'l',0],[[20],true,'r',7000]]){
+    const order=handOrder(fingers,thumb);
+    assert.equal(choose(order,t),'x');
+    assert.equal(choose(order,t+300),key);
+    assert.equal(choose(order,t+6000),key);
+  }
+  assert.equal(choose(-1,14000),'x');
+});
 
 test('cambiar de dirección exige un gesto estable durante 300 ms',()=>{
   const choose=selector();

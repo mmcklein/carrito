@@ -20,6 +20,8 @@ Mantén el gesto durante 0,3 s con la mano completa visible en cualquier parte d
 | 3 | Izquierda |
 | 4 | Derecha |
 | 5 | Parar sin desactivar |
+| Índice y meñique 🤘 | Trompo izquierdo |
+| Pulgar y meñique 🤙 | Trompo derecho |
 | Puño | Parar sin desactivar |
 | PARAR o tecla de espacio | Parar y desactivar |
 

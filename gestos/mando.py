@@ -141,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         global latest
         key=self.path[1:]
         if (self.headers.get('Host')!=HOST or self.headers.get('Origin')!='http://'+HOST or
-            key not in ('video','foto','arm','x','w','s','q','e')):
+            key not in ('video','foto','arm','x','w','s','q','e','l','r')):
             return self.reply(403)
         try:
             if key=='video':
