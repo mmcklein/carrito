@@ -1,5 +1,16 @@
 # Rover 04
 
+## Conducción por gestos
+
+La cámara del teléfono envía video a la PC mediante IP Webcam. El navegador procesa los 21 puntos de la mano con MediaPipe. El servidor local envía órdenes al ESP32 por Wi-Fi.
+
+1. Con internet, ejecuta `python3 gestos/instalar.py` para obtener [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) y el [modelo de mano](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker). Los recursos quedan disponibles sin internet.
+2. Conecta la PC a la red doméstica por Ethernet y a Rover-04 por Wi-Fi. En el teléfono usa la red doméstica e inicia IP Webcam en HTTP a 640 × 480.
+3. Ejecuta `python3 gestos/mando.py` y abre http://127.0.0.1:8767 en Chrome en la PC. Introduce la dirección HTTP que muestra el teléfono. El servidor busca /video y usa /shot.jpg como alternativa.
+4. Ensaya en simulación. Centra la palma abierta y pulsa **Activar robot**. Desplaza la mano arriba, abajo o hacia los lados. Regresa al centro para parar. Cierra el puño o pulsa espacio para desactivar.
+
+La potencia por gestos es del 50 %. Usa un mando a la vez. Abrir de nuevo la página del ESP32 sustituye la sesión anterior.
+
 Carrito 4×4 con ESP32 clásico y dos controladores L298N. El mando del navegador permite avanzar, retroceder, doblar y girar sobre el eje. Al soltar el botón envía una parada. Si pasan 350 ms sin órdenes, el ESP32 corta el movimiento.
 
 ## Firmware

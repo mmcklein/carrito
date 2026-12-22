@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rover 04 · Gestos</title>
+<style>
+body{background:#0a1924;color:#e9f6ff;font:16px system-ui;text-align:center;margin:3vh auto;width:min(94%,620px)}
+small,output{color:#64edc1;font-weight:700}h1{margin:.25em}
+section{position:relative;margin:16px auto;border-radius:20px;overflow:hidden;background:#142c40}
+canvas{width:100%;display:block;transform:scaleX(-1)}
+input{font:inherit;padding:10px;border:1px solid #578295;border-radius:10px;background:#142c40;color:white;width:65%}
+section div{position:absolute;inset:31%;border:2px dashed #ffffff88;border-radius:15px}
+b,i{position:absolute;transform:translate(-50%,-50%);background:#0a1924bf;padding:6px;border-radius:8px}
+i{background:#70ffbd;border:3px solid #071625;border-radius:50%}
+button{background:#64edc1;color:#102330;font:bold 16px system-ui;padding:14px;border:0;border-radius:14px;margin:4px}
+button:disabled{opacity:.45}#stop{background:#ca354b;color:white}
+</style>
+<small>ROVER 04 / GESTOS</small><h1 id="move">Detenido</h1>
+<div id="link">Comprobando Rover…</div><output id="msg">Simulación · cámara apagada</output>
+<div id="stats">Sin video</div>
+<p><label>IP Webcam <input id="ip" placeholder="IP del Redmi y puerto" autocomplete="off"></label></p>
+<section><canvas width="640" height="480"></canvas><div></div>
+<b style="top:14%;left:50%">↑ Avanzar</b><b style="top:50%;left:14%">← Izq.</b>
+<b style="top:50%;left:86%">Der. →</b><b style="top:86%;left:50%">↓ Retroceder</b><i hidden></i></section>
+<button id="cam">Conectar cámara</button><button id="arm" disabled>Activar robot</button><button id="stop">PARAR</button>
+<p>Empieza con la palma abierta en el centro. Desplázala hacia una flecha. Cierra el puño o pulsa espacio para desactivar.</p>
+<script type="module" src="/app.mjs"></script></html>
