@@ -4,6 +4,14 @@ const choose=selector();
 const $=s=>document.querySelector(s), video=$('canvas'),msg=$('output'),arm=$('#arm');
 let model,active=false,epoch=0,last=0,next=0,busy=false,command='x',seq=0;
 let waiting=false,deadline=0,candidate=null,lost=0,notice=0;
+function pause(){
+ choose(-1,0);
+ if(active&&!lost){
+   lost=performance.now();
+   drive('x',lost);
+ }
+ if(waiting)candidate=null;
+}
 let likeStart=null,likeLast=0,likeHeld=false;
 const names={x:'Detenido',w:'Avanzar',s:'Retroceder',q:'Izquierda',e:'Derecha'};
 let mode='video',num=0,frames=0,fps=0,stamp=0;
@@ -83,7 +91,7 @@ function frame(t){
  $('#stats').textContent=(mode==='video'?'Video':'Fotos')+' · '+fps+' FPS · '+Math.round(performance.now()-begin)+' ms de análisis · '+h.length*21+' puntos';
  last=t;
  arm.disabled=waiting||active||busy;
- if(performance.now()-t>230)return stop('Video lento · robot desactivado');
+ if(performance.now()-t>230)return pause();
  const count=palms.length===1?palms[0].count:-1;
  const like=palms.length===1&&palms[0].like;
  $('#count').textContent=like?'👍 Activación':count<0?'Muestra una mano completa':count+' / 5 dedos';
@@ -115,8 +123,7 @@ function frame(t){
  if(count<0){
    choose(-1,t);
    if(active){
-     if(!lost){lost=t;drive('x',t)}
-     msg.textContent='En pausa · muestra cinco dedos';
+     pause();
    }else if(t>notice)msg.textContent='Simulación · haz 👍 para activar';
    return;
  }
@@ -142,11 +149,11 @@ async function capture(id){
    if(video.height!==height)video.height=height;
    video.getContext('2d').drawImage(image,0,0,640,video.height);
    image.close();
-   if(performance.now()-t>230)stop('Imagen lenta · baja la resolución a 640 × 480');
+   if(performance.now()-t>230)pause();
    else frame(t);
    setTimeout(()=>capture(id),Math.max(0,40-(performance.now()-t)));
  }catch{
-   if(id===run&&mode==='video'){stop('Video interrumpido · probando fotos');mode='foto';return capture(id)}
+   if(id===run&&mode==='video'){pause();mode='foto';return capture(id)}
    if(id===run)disconnect('Sin imagen · comprueba la IP, la red y el servidor del Redmi');
  }
 }
@@ -169,8 +176,8 @@ $('#cam').onclick=async()=>{
 setInterval(()=>{
  const now=performance.now();
  if(waiting&&now>deadline)stop('Tiempo agotado · pulsa Activar robot');
- if(lost&&now-lost>1200)stop('Mano perdida · desactivado');
- if((active||waiting)&&now-last>260)stop('Video interrumpido · desactivado');
+ if((active||waiting)&&now-last>260)pause();
+ if(lost)msg.textContent='ACTIVO · en pausa · muestra 5 dedos para continuar';
 },60);
 $('#stop').onclick=()=>stop();
 window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();stop()}};
