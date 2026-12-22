@@ -27,11 +27,9 @@ Este manual carga el firmware del carrito en el **ESP32 clásico ESP32-D0WD-V3 d
 3. Pulsa **Subir** →. Al terminar, abre el **Monitor serie a 115200 baudios**. Si no ves la dirección, pulsa **EN** una vez. La dirección normal es `192.168.4.1`.
 4. Conecta el celular a la red **Rover-04** con la clave que configuraste. Si Android avisa que no hay internet, conserva la conexión. Abre `http://192.168.4.1`.
 
-## 4. Conectar y verificar el HC-SR04
+## 4. Probar el carrito
 
-Usa el [diagrama del HC-SR04](hc-sr04-esp32.png). Los pines son TRIG a GPIO21, ECHO a GPIO22 mediante dos resistencias de 10 kΩ, GND común y VCC a 5 V regulados. Usa el pin 5V/VIN de la placa solo si confirmas que entrega 5 V cuando el ESP32 recibe alimentación USB. Una fuente USB de 5 V con bornes también sirve para el sensor si comparte GND. [Referencia de conexiones y divisor](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts)
-
-Primero comprueba en el mando que la distancia cambie al acercar un objeto. Luego, con las ruedas levantadas, comprueba el movimiento y el bloqueo de avance y giros a 20 cm o menos. El programa también bloquea esos movimientos cuando indica **Sin lectura**. El retroceso sigue disponible. Activa manualmente la alarma en el navegador y acerca el objeto a unos 3 cm para oírla con el carrito parado.
+El sketch usa la variante sin sensor de distancia. Con las ruedas levantadas, enciende los motores y prueba avance, retroceso, giros y trompos con el mando táctil. Comprueba que las ruedas se detengan al soltar el botón. Al conducir en el suelo, mantén el carrito a la vista en una zona despejada.
 
 ## 5. Usar gestos en la PC con Windows
 
@@ -68,5 +66,5 @@ Si se pierde la mano, muestra cinco dedos para retomar el control. Usa un solo m
 | Se queda en Connecting | Mantén BOOT mientras conecta. Suéltalo cuando empiece la escritura. |
 | `ledcAttach` no existe | Selecciona una placa del paquete ESP32 de Espressif 3.x. |
 | `credenciales.h` no existe | Copia la carpeta Rover04 completa. |
-| El mando dice Sin lectura | Verifica los 5 V del sensor, GND común, GPIO21 y el divisor que llega a GPIO22. |
+| El mando muestra distancia o alarma | Recarga la página. Si sigue apareciendo, vuelve a cargar el sketch Rover04 incluido en este manual. |
 | No aparece el video por gestos | Comprueba que la PC y el teléfono compartan la red doméstica y que IP Webcam siga transmitiendo. |

@@ -1,28 +1,6 @@
 #include "credenciales.h"
 #include <WiFi.h>
 #include <WebServer.h>
-#include <atomic>
-
-constexpr int triggerPin=21, echoPin=22;
-constexpr int stopMm=200;
-std::atomic<uint32_t> sample{0};
-int distanceMm() {
-  uint32_t value=sample.load();
-  if(!value || ((millis()-(value>>12))&0xfffff)>250) return -1;
-  return int(value&4095)-1;
-}
-void sonar(void*) {
-  for(;;) {
-    digitalWrite(triggerPin,HIGH);
-    delayMicroseconds(10);
-    digitalWrite(triggerPin,LOW);
-    uint32_t us=pulseIn(echoPin,HIGH,25000);
-    int mm=us*10/58;
-    if(!us || mm>4000) mm=-1;
-    sample.store((uint32_t(millis())<<12)|uint32_t(mm+1));
-    vTaskDelay(pdMS_TO_TICKS(70));
-  }
-}
 
 WebServer server(80);
 struct Order { char key; uint32_t time; int power; };
@@ -34,23 +12,14 @@ void haltMotors() {
   for (auto pin : pins) ledcWrite(pin, 0);
 }
 
-// Independent of HTTP reads, even when a browser drops a connection.
 void motorLoop(void*) {
   Order o;
   char active = 'x';
   uint32_t last = 0, stopped = 0;
   Order desired{'x',0,0};
-  bool locked=false;
   for (;;) {
-    if (xQueueReceive(orders, &o, pdMS_TO_TICKS(5))) {
-      desired=o;
-      if(o.key=='x') locked=false;
-    }
+    if (xQueueReceive(orders, &o, pdMS_TO_TICKS(5))) desired=o;
     if (millis()-desired.time >= 350) desired.key='x';
-    if(desired.key!='x' && desired.key!='s') {
-      if(distanceMm()<=stopMm) locked=true;
-      if(locked) desired.key='x';
-    }
     if (active!='x' && desired.key!=active) {
       haltMotors();
       active='x';
@@ -71,7 +40,7 @@ void motorLoop(void*) {
 
 const char page[] PROGMEM = R"HTML(<!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rover 04</title>
+<title>Rover 04 · sin sensor</title>
 <style>
 body{margin:auto;max-width:420px;background:#091722;color:#f2f7fa;font:17px system-ui;text-align:center;padding:5vh 12px}
 h1{letter-spacing:3px;margin:12px}small{color:#67e5c6;letter-spacing:3px}
@@ -84,11 +53,10 @@ main{margin:18px 0 10px}button{height:clamp(68px,12vh,105px)}
 aside{display:flex;gap:10px}aside button{flex:1;background:#382e55;color:#e1ceff;height:72px}
 aside b{display:inline;font-size:24px}button.held{background:#65ebca;color:#082027}
 label{display:flex;justify-content:space-between;margin-top:22px}input{width:100%;accent-color:#67e5c6;height:32px}
-p{color:#b9cbd6;line-height:1.5}output,strong{color:#67e5c6}
+p{color:#b9cbd6;line-height:1.5}.warning{color:#ff947f}
 </style>
 <small>ESP32 · 4×4</small><h1>ROVER 04</h1>
-<div id="range">Buscando sensor…</div>
-<button id="sound" style="height:40px;margin:8px;padding:0 16px">Activar alarma · 3 cm</button><br>
+<p class="warning">Sin sensor de proximidad: el carrito no detecta obstáculos.</p>
 <output id="info" role="status">Mando listo</output>
 <main>
 <button data-k="w"><b>↑</b>Avanzar</button>
@@ -122,35 +90,6 @@ async function send(k){
  }
 }
 function stop(){clearTimeout(timer);finger=null;held?.classList.remove('held');send('x')}
-let audio,alarm=false;
-const sound=document.getElementById('sound'),range=document.getElementById('range');
-function beep(){
- if(!audio || audio.state!=='running')return;
- const osc=audio.createOscillator(),g=audio.createGain();
- osc.frequency.value=950;g.gain.value=.14;
- osc.connect(g).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.15);
-}
-sound.onclick=async()=>{
- audio??=new AudioContext();await audio.resume();alarm=!alarm;
- sound.textContent=alarm?'Alarma activa · 3 cm':'Activar alarma · 3 cm';
- if(alarm)beep();
-};
-let nextBeep=0;
-async function poll(){
- let mm=-1;
- try{
-  const r=await fetch('/distancia',{cache:'no-store',signal:AbortSignal.timeout(400)});
-  if(r.ok)mm=Number(await r.text());
- }catch{}
- const blocked=!(mm>200);
- range.textContent=(mm>=0?(mm/10).toFixed(1)+' cm':'Sin lectura')+
-  (blocked?' · Avance bloqueado':' · Frente libre');
- range.style.color=blocked?'#ff947f':'#67e5c6';
- if(blocked && finger!==null && held.dataset.k!=='s')stop();
- if(alarm && mm>=0 && mm<=30 && Date.now()>nextBeep){beep();nextBeep=Date.now()+350}
- setTimeout(poll,110);
-}
-poll();
 for(const b of document.querySelectorAll('[data-k]')){
  b.oncontextmenu=e=>e.preventDefault();
  b.onpointerdown=e=>{
@@ -178,11 +117,6 @@ void setup() {
     }
     ledcWrite(pin,0);
   }
-  pinMode(triggerPin,OUTPUT);
-  digitalWrite(triggerPin,LOW);
-  pinMode(echoPin,INPUT);
-  if(xTaskCreate(sonar,"sonar",3072,nullptr,1,nullptr)!=pdPASS)
-    while(true) delay(1000);
   orders=xQueueCreate(1,sizeof(Order));
   if (!orders || xTaskCreate(motorLoop,"motors",3072,nullptr,3,nullptr)!=pdPASS)
     while(true) delay(1000);
@@ -192,7 +126,7 @@ void setup() {
   const char* headers[]={"X-Rover"};
   server.collectHeaders(headers,1);
   server.on("/distancia",HTTP_GET,[]{
-    server.send(200,"text/plain",String(distanceMm()));
+    server.send(200,"text/plain","sensor no instalado");
   });
   server.on("/",HTTP_GET,[]{
     Order stop{'x',millis(),0};

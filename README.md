@@ -49,13 +49,16 @@ Edita la clave local (8 a 63 caracteres). Conecta el ESP32 por USB y elige un en
 | rueda | a1 a a4 prueban una rueda durante 200 ms |
 | carrito | aw, as, aq y ae prueban avance, retroceso, izquierda y derecha |
 | wifi | Mando táctil y sensor frontal HC-SR04 |
+| wifi_sin_sensor | Mando táctil y órdenes Wi-Fi, sin HC-SR04 |
+
+Para el montaje actual, usa el entorno `wifi_sin_sensor`. Consulta la [guía de Fedora](documentacion/Guia_Fedora_WiFi_sin_sensor.md) para identificar el puerto.
 
 ```sh
-python3 -m platformio run -e wifi --target upload
-python3 -m platformio device monitor -e wifi
+python3 -m platformio run -e wifi_sin_sensor --target upload
+python3 -m platformio device monitor -e wifi_sin_sensor
 ```
 
-Conéctate a Rover-04 y abre http://192.168.4.1. El firmware wifi de este repositorio requiere una lectura válida superior a 20 cm para avanzar o girar. Sin sensor solo permite retroceder. La alarma del navegador se activa manualmente y suena a 3 cm o menos.
+Conéctate a Rover-04 y abre http://192.168.4.1. Esta variante conserva el mando Wi-Fi y el control con `gestos/mando.py`. Conduce con el carrito a la vista en una zona despejada.
 
 ## Conexiones del prototipo
 
@@ -64,4 +67,4 @@ Conéctate a Rover-04 y abre http://192.168.4.1. El firmware wifi de este reposi
 | Izquierdo | GPIO25 | GPIO26 | GPIO27 | GPIO14 |
 | Derecho | GPIO32 | GPIO33 | GPIO18 | GPIO19 |
 
-ENA y ENB habilitados con puentes. Alimentación de motores independiente y GND común. Prueba con ruedas suspendidas. No conectes 5 V a los GPIO. El HC-SR04 usa TRIG en GPIO21 y ECHO en GPIO22 mediante divisor de dos resistencias de 10 kΩ, una entre ECHO y GPIO22 y otra entre GPIO22 y GND. El sensor frontal no cubre la parte trasera.
+ENA y ENB habilitados con puentes. Alimentación de motores independiente y GND común. Prueba con ruedas suspendidas. No conectes 5 V a los GPIO. El [diagrama del HC-SR04](documentacion/hc-sr04-esp32.png) queda como referencia para el entorno histórico `wifi`.

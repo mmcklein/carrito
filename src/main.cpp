@@ -9,7 +9,9 @@ constexpr bool simulation = false, singleOnly = false;
 constexpr bool simulation = true, singleOnly = false;
 #endif
 constexpr int polarity[] = {1,-1,1,1}; // M1, M2, M3, M4 en orden de prueba
-#ifdef CONTROL_WIFI
+#ifdef CONTROL_WIFI_SIN_SENSOR
+#include "control_wifi_sin_sensor.h"
+#elif defined(CONTROL_WIFI)
 #include "control_wifi.h"
 #else
 bool armed = false, moving = false;
