@@ -1,6 +1,8 @@
 import {FilesetResolver,HandLandmarker} from './vision.mjs';
+import {selector} from './dedos.mjs';
+const choose=selector();
 const $=s=>document.querySelector(s), video=$('canvas'),msg=$('output'),arm=$('#arm');
-let model,active=false,epoch=0,last=0,prev='',since=0,next=0,busy=false,command='x',seq=0;
+let model,active=false,epoch=0,last=0,next=0,busy=false,command='x',seq=0;
 let waiting=false,deadline=0,candidate=null,lost=0,notice=0;
 let likeStart=null,likeLast=0,likeHeld=false;
 const names={x:'Detenido',w:'Avanzar',s:'Retroceder',q:'Izquierda',e:'Derecha'};
@@ -21,7 +23,7 @@ function stop(message='Simulación · detenido'){
  if(likeStart!==null)likeHeld=true;
  likeStart=null;
  const was=active||busy;
- epoch++;active=busy=waiting=false;arm.disabled=!ip.disabled;prev='';command='x';
+ epoch++;active=busy=waiting=false;arm.disabled=!ip.disabled;choose(0,0);command='x';
  candidate=null;lost=0;notice=performance.now()+1800;
  $('#move').textContent=names.x;msg.textContent=message;
  if(was)post('x').catch(()=>{});
@@ -105,13 +107,13 @@ function frame(t){
    }
    candidate??=t;
    if(t-candidate>=300){
-     waiting=false;active=true;prev='';next=0;
+     waiting=false;active=true;choose(5,t);next=0;
      msg.textContent='ACTIVO · levanta de 1 a 4 dedos';
    }
    return;
  }
  if(count<0){
-   prev='';
+   choose(-1,t);
    if(active){
      if(!lost){lost=t;drive('x',t)}
      msg.textContent='En pausa · muestra cinco dedos';
@@ -121,10 +123,8 @@ function frame(t){
  if(count===0)return stop('Puño · desactivado');
  if(lost && count!==5)return;
  lost=0;
- const k=['x','w','s','q','e','x'][count];
- if(prev!==k){prev=k;since=t}
  if(!active&&t>notice)msg.textContent='Simulación · haz 👍 para activar';
- drive(t-since>=300?k:'x',t);
+ drive(choose(count,t),t);
 }
 const ip=$('#ip');
 ip.value=localStorage.camera||'';
