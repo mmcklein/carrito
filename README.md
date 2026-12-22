@@ -20,9 +20,10 @@ Mantén el gesto durante 0,3 s con la mano completa visible en cualquier parte d
 | 3 | Izquierda |
 | 4 | Derecha |
 | 5 | Parar sin desactivar |
-| Puño o tecla de espacio | Parar y desactivar |
+| Puño | Parar sin desactivar |
+| PARAR o tecla de espacio | Parar y desactivar |
 
-Si se pierde la mano, el mando pide parar. Muestra cinco dedos antes de 1,2 s para continuar o vuelve a activar. Para probar las transiciones sin motores, ejecuta `node --test gestos/dedos.test.mjs`.
+Si se pierde la mano, el mando pide parar. Muestra cinco dedos para continuar sin límite de tiempo mientras siga la sesión. Para probar las transiciones sin motores, ejecuta `node --test gestos/dedos.test.mjs`.
 
 La potencia por gestos es del 50 %. Usa un mando a la vez. Abrir de nuevo la página del ESP32 sustituye la sesión anterior.
 
