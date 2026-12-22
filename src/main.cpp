@@ -9,6 +9,9 @@ constexpr bool simulation = false, singleOnly = false;
 constexpr bool simulation = true, singleOnly = false;
 #endif
 constexpr int polarity[] = {1,-1,1,1}; // M1, M2, M3, M4 en orden de prueba
+#ifdef CONTROL_WIFI
+#include "control_wifi.h"
+#else
 bool armed = false, moving = false;
 uint32_t started;
 
@@ -65,3 +68,4 @@ void loop() {
   if (!simulation) for (int i=0;i<4;i++)
     if (dir[i]) digitalWrite(pins[2*i+(dir[i]*polarity[i]<0)], HIGH);
 }
+#endif
