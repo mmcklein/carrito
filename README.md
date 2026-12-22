@@ -1,5 +1,7 @@
 # Rover 04
 
+[Inventario de materiales, cantidades y estado](materiales/README.md)
+
 ## Conducción por gestos
 
 La cámara del teléfono envía video a la PC mediante IP Webcam. El navegador procesa los 21 puntos de la mano con MediaPipe. El servidor local envía órdenes al ESP32 por Wi-Fi.
@@ -7,7 +9,20 @@ La cámara del teléfono envía video a la PC mediante IP Webcam. El navegador p
 1. Con internet, ejecuta `python3 gestos/instalar.py` para obtener [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) y el [modelo de mano](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker). Los recursos quedan disponibles sin internet.
 2. Conecta la PC a la red doméstica por Ethernet y a Rover-04 por Wi-Fi. En el teléfono usa la red doméstica e inicia IP Webcam en HTTP a 640 × 480.
 3. Ejecuta `python3 gestos/mando.py` y abre http://127.0.0.1:8767 en Chrome en la PC. Introduce la dirección HTTP que muestra el teléfono. El servidor busca /video y usa /shot.jpg como alternativa.
-4. Ensaya en simulación. Centra la palma abierta y pulsa **Activar robot**. Desplaza la mano arriba, abajo o hacia los lados. Regresa al centro para parar. Cierra el puño o pulsa espacio para desactivar.
+4. Ensaya en simulación. Para activar, mantén el pulgar arriba durante 0,8 s o pulsa **Activar robot**. Muestra cinco dedos durante 0,3 s dentro de los siguientes 12 s. Espera a que aparezca **ACTIVO**.
+
+Mantén el gesto durante 0,3 s con la mano completa visible en cualquier parte de la imagen.
+
+| Dedos | Acción |
+|---|---|
+| 1 | Avanzar |
+| 2 | Retroceder |
+| 3 | Izquierda |
+| 4 | Derecha |
+| 5 | Parar sin desactivar |
+| Puño o tecla de espacio | Parar y desactivar |
+
+Si se pierde la mano, el mando pide parar. Muestra cinco dedos antes de 1,2 s para continuar o vuelve a activar. Para probar las transiciones sin motores, ejecuta `node --test gestos/dedos.test.mjs`.
 
 La potencia por gestos es del 50 %. Usa un mando a la vez. Abrir de nuevo la página del ESP32 sustituye la sesión anterior.
 
