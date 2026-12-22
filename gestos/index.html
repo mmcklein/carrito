@@ -16,9 +16,8 @@ button:disabled{opacity:.45}#stop{background:#ca354b;color:white}
 <div id="link">Comprobando Rover…</div><output id="msg">Simulación · cámara apagada</output>
 <div id="stats">Sin video</div>
 <p><label>IP Webcam <input id="ip" placeholder="IP del Redmi y puerto" autocomplete="off"></label></p>
-<section><canvas width="640" height="480"></canvas><div></div>
-<b style="top:14%;left:50%">↑ Avanzar</b><b style="top:50%;left:14%">← Izq.</b>
-<b style="top:50%;left:86%">Der. →</b><b style="top:86%;left:50%">↓ Retroceder</b><i hidden></i></section>
+<section><canvas width="640" height="480"></canvas><b id="count" style="top:8%;left:50%">Dedos</b></section>
+<p>1 ↑ Avanzar · 2 ↓ Retroceder · 3 ← Izquierda · 4 → Derecha · 5 Parar</p>
 <button id="cam">Conectar cámara</button><button id="arm" disabled>Activar robot</button><button id="stop">PARAR</button>
-<p>Empieza con la palma abierta en el centro. Desplázala hacia una flecha. Cierra el puño o pulsa espacio para desactivar.</p>
+<p>Haz 👍 durante 0,8 s o pulsa Activar robot. Muestra los cinco dedos hasta ver ACTIVO. Mantén cada gesto 0,3 s. Puño o espacio para desactivar.</p>
 <script type="module" src="/app.mjs"></script></html>
